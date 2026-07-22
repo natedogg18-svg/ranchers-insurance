@@ -1,4 +1,33 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+
+const JSONBIN_KEY    = '$2a$10$OSoomFO5dhxKFJfcKKC/eeFWFb16LlMg7dMrvKcaHpDTTyYMMylIu';
+const JSONBIN_BIN_ID = '6a33ce2ff5f4af5e2907fa2d';
+
+async function loadPoliciesFromBin() {
+  try {
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, {
+      headers: { 'X-Master-Key': JSONBIN_KEY }
+    });
+    const json = await res.json();
+    const rec = json.record || json;
+    return rec.policies || null;
+  } catch(e) { return null; }
+}
+
+async function savePoliciesToBin(policies) {
+  try {
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, {
+      headers: { 'X-Master-Key': JSONBIN_KEY }
+    });
+    const json = await res.json();
+    const existing = json.record || json;
+    await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_KEY },
+      body: JSON.stringify({ ...existing, policies }),
+    });
+  } catch(e) { console.error('Failed to save to JSONBin', e); }
+}
 
 const BRAND = {
   name: "Ranchers Insurance Group",
@@ -43,13 +72,41 @@ export default function App() {
   const [editForm, setEditForm] = useState({});
   const [addForm, setAddForm] = useState(EMPTY_POLICY);
   const [showAdd, setShowAdd] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveMsg, setSaveMsg] = useState(null);
+
+  // Load policies from JSONBin on login
+  useEffect(() => {
+    if (!loggedIn) return;
+    loadPoliciesFromBin().then(loaded => { if (loaded) setPolicies(loaded); });
+  }, [loggedIn]);
+
+  const persist = async (updated) => {
+    setSaving(true);
+    setSaveMsg(null);
+    await savePoliciesToBin(updated);
+    setSaving(false);
+    setSaveMsg('Saved!');
+    setTimeout(() => setSaveMsg(null), 2000);
+  };
 
   const startEdit = (p) => { setEditingId(p.id); setEditForm({...p}); };
-  const saveEdit = () => { setPolicies(prev=>prev.map(p=>p.id===editingId?{...editForm}:p)); setEditingId(null); };
-  const deletePolicy = (id) => setPolicies(prev=>prev.filter(p=>p.id!==id));
+  const saveEdit = () => {
+    const updated = policies.map(p => p.id===editingId ? {...editForm} : p);
+    setPolicies(updated);
+    persist(updated);
+    setEditingId(null);
+  };
+  const deletePolicy = (id) => {
+    const updated = policies.filter(p => p.id!==id);
+    setPolicies(updated);
+    persist(updated);
+  };
   const addPolicy = () => {
-    if(!addForm.client||!addForm.id) return;
-    setPolicies(prev=>[...prev, addForm]);
+    if (!addForm.client || !addForm.id) return;
+    const updated = [...policies, addForm];
+    setPolicies(updated);
+    persist(updated);
     setAddForm(EMPTY_POLICY);
     setShowAdd(false);
   };
@@ -152,7 +209,11 @@ export default function App() {
         {adminOpen && (
           <div style={{ background:"#fff", borderRadius:12, border:"2px solid #92400E", padding:24, marginBottom:24, boxShadow:"0 4px 20px rgba(0,0,0,0.1)" }}>
             <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:18 }}>
-              <div style={{ fontSize:15, fontWeight:800, color:"#1C1009" }}>⚙️ Admin — Manage Policies</div>
+              <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+                <div style={{ fontSize:15, fontWeight:800, color:"#1C1009" }}>⚙️ Admin — Manage Policies</div>
+                {saving && <span style={{ fontSize:12, color:"#D97706", fontWeight:600 }}>💾 Saving...</span>}
+                {saveMsg && <span style={{ fontSize:12, color:"#3F6212", fontWeight:600 }}>✅ {saveMsg}</span>}
+              </div>
               <button onClick={()=>setShowAdd(v=>!v)} style={{ background:"linear-gradient(135deg,#92400E,#D97706)", color:"#fff", border:"none", borderRadius:7, padding:"8px 18px", fontWeight:700, fontSize:13, cursor:"pointer" }}>+ Add Policy</button>
             </div>
 
