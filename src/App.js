@@ -22,11 +22,13 @@ const POLICIES = [
   { id:"RIG-TX-006", client:"Carlos & Mia Reyes",       email:"c.reyes@email.com",    type:"HO-3",  premium:"$2,100/yr", dwelling:"$390,000", liability:"$300,000", deductible:"$2,500", renewal:"2026-12-10", status:"Active" },
   { id:"RIG-TX-007", client:"Tiffany Banks",            email:"t.banks@email.com",    type:"Ranch", premium:"$980/yr",   dwelling:"$180,000", liability:"$100,000", deductible:"$1,000", renewal:"2027-03-15", status:"Active" },
   { id:"RIG-TX-008", client:"Raymond Owl",              email:"r.owl@email.com",      type:"HO-3",  premium:"$3,450/yr", dwelling:"$740,000", liability:"$500,000", deductible:"$5,000", renewal:"2026-07-28", status:"Renewing" },
-  { id:"RIG-TX-009", client:"Nate del Mar",             email:"natedogg18@gmail.com", type:"HO-3",  premium:"$2,650/yr", dwelling:"$520,000", liability:"$300,000", deductible:"$2,500", renewal:"2026-09-01", status:"Active" },
-  { id:"RIG-TX-010", client:"Barbie del Mar",           email:"barbie@delmar.com",    type:"HO-3",  premium:"$2,420/yr", dwelling:"$495,000", liability:"$300,000", deductible:"$2,000", renewal:"2026-10-15", status:"Active" },
+  { id:"RIG-TX-009", client:"Nate Stephens",             email:"natedogg18@gmail.com", type:"HO-3",  premium:"$2,650/yr", dwelling:"$520,000", liability:"$300,000", deductible:"$2,500", renewal:"2026-09-01", status:"Active" },
+  { id:"RIG-TX-010", client:"Kayden",                   email:"kayden@email.com",     type:"HO-3",  premium:"$2,420/yr", dwelling:"$495,000", liability:"$300,000", deductible:"$2,000", renewal:"2026-10-15", status:"Active" },
 ];
 
 const CREDENTIALS = { username:"agent@scubasteveins.com", password:"scuba2026" };
+
+const EMPTY_POLICY = { id:"", client:"", email:"", type:"HO-3", premium:"", dwelling:"", liability:"$300,000", deductible:"$2,500", renewal:"", status:"Active" };
 
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -35,6 +37,22 @@ export default function App() {
   const [error, setError] = useState("");
   const [synced, setSynced] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [policies, setPolicies] = useState(POLICIES);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [editForm, setEditForm] = useState({});
+  const [addForm, setAddForm] = useState(EMPTY_POLICY);
+  const [showAdd, setShowAdd] = useState(false);
+
+  const startEdit = (p) => { setEditingId(p.id); setEditForm({...p}); };
+  const saveEdit = () => { setPolicies(prev=>prev.map(p=>p.id===editingId?{...editForm}:p)); setEditingId(null); };
+  const deletePolicy = (id) => setPolicies(prev=>prev.filter(p=>p.id!==id));
+  const addPolicy = () => {
+    if(!addForm.client||!addForm.id) return;
+    setPolicies(prev=>[...prev, addForm]);
+    setAddForm(EMPTY_POLICY);
+    setShowAdd(false);
+  };
 
   const login = (e) => {
     e.preventDefault();
@@ -116,6 +134,7 @@ export default function App() {
             <div style={{ width:8, height:8, borderRadius:"50%", background:"#4ADE80" }} />
             <span style={{ color:"#D97706", fontSize:12, fontWeight:600 }}>Scuba Steve's Deep Sea Insurance</span>
           </div>
+          <button onClick={()=>setAdminOpen(v=>!v)} style={{ padding:"7px 16px", background: adminOpen?"#92400E":"transparent", border:"1px solid rgba(146,64,14,0.5)", borderRadius:6, color: adminOpen?"#FEF3C7":"#A8956A", fontSize:12, cursor:"pointer", fontFamily:"inherit" }}>⚙️ Admin</button>
           <button onClick={()=>setLoggedIn(false)} style={{ padding:"7px 16px", background:"transparent", border:"1px solid rgba(146,64,14,0.5)", borderRadius:6, color:"#A8956A", fontSize:12, cursor:"pointer", fontFamily:"inherit" }}>Sign Out</button>
         </div>
       </div>
@@ -128,13 +147,74 @@ export default function App() {
       </div>
 
       <div style={{ maxWidth:1200, margin:"0 auto", padding:"28px 24px" }}>
+
+        {/* Admin Panel */}
+        {adminOpen && (
+          <div style={{ background:"#fff", borderRadius:12, border:"2px solid #92400E", padding:24, marginBottom:24, boxShadow:"0 4px 20px rgba(0,0,0,0.1)" }}>
+            <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:18 }}>
+              <div style={{ fontSize:15, fontWeight:800, color:"#1C1009" }}>⚙️ Admin — Manage Policies</div>
+              <button onClick={()=>setShowAdd(v=>!v)} style={{ background:"linear-gradient(135deg,#92400E,#D97706)", color:"#fff", border:"none", borderRadius:7, padding:"8px 18px", fontWeight:700, fontSize:13, cursor:"pointer" }}>+ Add Policy</button>
+            </div>
+
+            {showAdd && (
+              <div style={{ background:"#FAF5EB", borderRadius:8, padding:16, marginBottom:16, border:"1px solid #E7DFD0" }}>
+                <div style={{ fontSize:12, fontWeight:700, color:"#92400E", marginBottom:12 }}>NEW POLICY</div>
+                <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:10, marginBottom:10 }}>
+                  {[["Policy #","id"],["Client Name","client"],["Email","email"],["Type","type"],["Premium","premium"],["Dwelling","dwelling"],["Liability","liability"],["Deductible","deductible"],["Renewal","renewal"],["Status","status"]].map(([lbl,key])=>(
+                    <div key={key}>
+                      <div style={{ fontSize:10, fontWeight:700, color:"#78716C", marginBottom:3 }}>{lbl}</div>
+                      <input value={addForm[key]} onChange={e=>setAddForm(p=>({...p,[key]:e.target.value}))}
+                        style={{ width:"100%", padding:"6px 9px", borderRadius:6, border:"1.5px solid #E7DFD0", fontSize:12, boxSizing:"border-box" }} />
+                    </div>
+                  ))}
+                </div>
+                <button onClick={addPolicy} style={{ background:"#3F6212", color:"#fff", border:"none", borderRadius:6, padding:"8px 20px", fontWeight:700, fontSize:13, cursor:"pointer" }}>Save Policy</button>
+              </div>
+            )}
+
+            <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+              {policies.map(p=>(
+                <div key={p.id} style={{ border:"1px solid #E7DFD0", borderRadius:8, padding:"12px 16px", background:"#FDFAF4" }}>
+                  {editingId===p.id ? (
+                    <div>
+                      <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:10, marginBottom:10 }}>
+                        {[["Client Name","client"],["Email","email"],["Type","type"],["Premium","premium"],["Dwelling","dwelling"],["Liability","liability"],["Deductible","deductible"],["Renewal","renewal"],["Status","status"]].map(([lbl,key])=>(
+                          <div key={key}>
+                            <div style={{ fontSize:10, fontWeight:700, color:"#78716C", marginBottom:3 }}>{lbl}</div>
+                            <input value={editForm[key]||""} onChange={e=>setEditForm(f=>({...f,[key]:e.target.value}))}
+                              style={{ width:"100%", padding:"6px 9px", borderRadius:6, border:"1.5px solid #D97706", fontSize:12, boxSizing:"border-box" }} />
+                          </div>
+                        ))}
+                      </div>
+                      <div style={{ display:"flex", gap:8 }}>
+                        <button onClick={saveEdit} style={{ background:"#3F6212", color:"#fff", border:"none", borderRadius:6, padding:"7px 18px", fontWeight:700, fontSize:12, cursor:"pointer" }}>Save</button>
+                        <button onClick={()=>setEditingId(null)} style={{ background:"#F5EFE4", color:"#78716C", border:"1px solid #E7DFD0", borderRadius:6, padding:"7px 18px", fontWeight:700, fontSize:12, cursor:"pointer" }}>Cancel</button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+                      <span style={{ fontWeight:700, fontSize:12, color:"#D97706", minWidth:100, fontFamily:"monospace" }}>{p.id}</span>
+                      <span style={{ fontWeight:700, fontSize:13, color:"#1C1009", flex:1 }}>{p.client}</span>
+                      <span style={{ fontSize:12, color:"#78716C" }}>{p.type}</span>
+                      <span style={{ fontSize:12, color:"#78716C" }}>{p.premium}</span>
+                      <span style={{ fontSize:11, padding:"3px 10px", borderRadius:99, fontWeight:700, background:statusBg[p.status]||"#F5F5F5", color:statusColor[p.status]||"#78716C" }}>{p.status}</span>
+                      <button onClick={()=>startEdit(p)} style={{ background:"#FEF3C7", color:"#92400E", border:"1px solid #D97706", borderRadius:6, padding:"5px 14px", fontWeight:700, fontSize:11, cursor:"pointer" }}>Edit</button>
+                      <button onClick={()=>deletePolicy(p.id)} style={{ background:"#FEF2F2", color:"#DC2626", border:"1px solid #FCA5A5", borderRadius:6, padding:"5px 14px", fontWeight:700, fontSize:11, cursor:"pointer" }}>Delete</button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Stats */}
         <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:16, marginBottom:24 }}>
           {[
-            ["Total Policies", POLICIES.length, BRAND.accent, "📋"],
-            ["Active Policies", POLICIES.filter(p=>p.status==="Active").length, BRAND.green, "✅"],
-            ["Urgent Renewals", POLICIES.filter(p=>p.status==="Urgent").length, "#DC2626", "🔴"],
-            ["Annual Premium", "$"+POLICIES.reduce((a,p)=>a+parseInt(p.premium.replace(/\D/g,"")),0).toLocaleString(), BRAND.accentMid, "💰"],
+            ["Total Policies", policies.length, BRAND.accent, "📋"],
+            ["Active Policies", policies.filter(p=>p.status==="Active").length, BRAND.green, "✅"],
+            ["Urgent Renewals", policies.filter(p=>p.status==="Urgent").length, "#DC2626", "🔴"],
+            ["Annual Premium", "$"+policies.reduce((a,p)=>a+parseInt((p.premium||"0").replace(/\D/g,"")),0).toLocaleString(), BRAND.accentMid, "💰"],
           ].map(([label,val,color,icon])=>(
             <div key={label} style={{ background:"#fff", borderRadius:12, padding:"18px 20px", border:`1px solid ${color}20`, boxShadow:"0 1px 4px rgba(0,0,0,0.06)", borderLeft:`4px solid ${color}` }}>
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
@@ -168,7 +248,7 @@ export default function App() {
         <div style={{ background:"#fff", borderRadius:12, border:"1px solid #E7DFD0", overflow:"hidden", boxShadow:"0 1px 4px rgba(0,0,0,0.06)" }}>
           <div style={{ padding:"18px 24px", borderBottom:"1px solid #E7DFD0", background:"linear-gradient(135deg, #2D1B0E, #3B2009)", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
             <div>
-              <div style={{ fontSize:15, fontWeight:800, color:"#FEF3C7" }}>Policy Portfolio — {POLICIES.length} Records</div>
+              <div style={{ fontSize:15, fontWeight:800, color:"#FEF3C7" }}>Policy Portfolio — {policies.length} Records</div>
               <div style={{ fontSize:11, color:"#A8956A", marginTop:2 }}>Agent of Record: Scuba Steve Malone · License: TX-DI-88812</div>
             </div>
             <div style={{ fontSize:11, color:"#78716C", background:"rgba(0,0,0,0.2)", padding:"5px 12px", borderRadius:6 }}>
@@ -184,7 +264,7 @@ export default function App() {
               </tr>
             </thead>
             <tbody>
-              {POLICIES.map((p,i)=>(
+              {policies.map((p,i)=>(
                 <tr key={p.id} style={{ background:i%2===0?"#fff":"#FDFAF4", borderBottom:"1px solid #F5EFE4" }}>
                   <td style={{ padding:"13px 16px", fontWeight:700, color:BRAND.accentMid, fontFamily:"monospace" }}>{p.id}</td>
                   <td style={{ padding:"13px 16px", fontWeight:700, color:"#1C1009" }}>{p.client}</td>
