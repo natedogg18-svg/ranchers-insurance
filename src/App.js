@@ -55,7 +55,7 @@ const POLICIES = [
   { id:"RIG-TX-010", client:"Kayden",                   email:"kayden@email.com",     type:"HO-3",  premium:"$2,420/yr", dwelling:"$495,000", liability:"$300,000", deductible:"$2,000", renewal:"2026-10-15", status:"Active" },
 ];
 
-const CREDENTIALS = { username:"agent@scubasteveins.com", password:"scuba2026" };
+const CREDENTIALS = { username:"admin", password:"admin" };
 
 const EMPTY_POLICY = { id:"", client:"", email:"", type:"HO-3", premium:"", dwelling:"", liability:"$300,000", deductible:"$2,500", renewal:"", status:"Active" };
 
@@ -103,8 +103,10 @@ export default function App() {
     persist(updated);
   };
   const addPolicy = () => {
-    if (!addForm.client || !addForm.id) return;
-    const updated = [...policies, addForm];
+    if (!addForm.client) return;
+    const nextNum = String(policies.length + 1).padStart(3, '0');
+    const newPolicy = { ...addForm, id: `RIG-TX-${nextNum}`, updatedAt: new Date().toISOString() };
+    const updated = [...policies, newPolicy];
     setPolicies(updated);
     persist(updated);
     setAddForm(EMPTY_POLICY);
@@ -163,8 +165,8 @@ export default function App() {
           <div style={{ marginTop:20, borderTop:"1px solid rgba(146,64,14,0.2)", paddingTop:16 }}>
             <div style={{ fontSize:10, fontWeight:700, color:"#A8956A", textTransform:"uppercase", letterSpacing:.5, marginBottom:6 }}>Demo Credentials</div>
             <div style={{ fontSize:11, color:"#78716C", lineHeight:1.8 }}>
-              <span style={{ color:"#A8956A" }}>Email:</span> agent@scubasteveins.com<br/>
-              <span style={{ color:"#A8956A" }}>Password:</span> scuba2026
+              <span style={{ color:"#A8956A" }}>Username:</span> admin<br/>
+              <span style={{ color:"#A8956A" }}>Password:</span> admin
             </div>
           </div>
         </div>
@@ -221,7 +223,7 @@ export default function App() {
               <div style={{ background:"#FAF5EB", borderRadius:8, padding:16, marginBottom:16, border:"1px solid #E7DFD0" }}>
                 <div style={{ fontSize:12, fontWeight:700, color:"#92400E", marginBottom:12 }}>NEW POLICY</div>
                 <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:10, marginBottom:10 }}>
-                  {[["Policy #","id"],["Client Name","client"],["Email","email"],["Type","type"],["Premium","premium"],["Dwelling","dwelling"],["Liability","liability"],["Deductible","deductible"],["Renewal","renewal"],["Status","status"]].map(([lbl,key])=>(
+                  {[["Client Name","client"],["Email","email"],["Type","type"],["Premium","premium"],["Dwelling","dwelling"],["Liability","liability"],["Deductible","deductible"],["Renewal","renewal"],["Status","status"]].map(([lbl,key])=>(
                     <div key={key}>
                       <div style={{ fontSize:10, fontWeight:700, color:"#78716C", marginBottom:3 }}>{lbl}</div>
                       <input value={addForm[key]} onChange={e=>setAddForm(p=>({...p,[key]:e.target.value}))}
