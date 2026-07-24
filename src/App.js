@@ -57,6 +57,13 @@ const POLICIES = [
 
 const CREDENTIALS = { username:"admin", password:"admin" };
 
+const fmtDate = (d) => {
+  if (!d) return '';
+  const parts = String(d).split('-');
+  if (parts.length === 3) return `${parts[1]}/${parts[2]}/${parts[0]}`;
+  return d;
+};
+
 const EMPTY_POLICY = { id:"", client:"", email:"", type:"HO-3", premium:"", dwelling:"", liability:"$300,000", deductible:"$2,500", renewal:"", status:"Active" };
 
 export default function App() {
@@ -338,7 +345,7 @@ export default function App() {
                   <td style={{ padding:"13px 16px", color:"#57534E" }}>{p.dwelling}</td>
                   <td style={{ padding:"13px 16px", color:"#57534E" }}>{p.liability}</td>
                   <td style={{ padding:"13px 16px", color:"#57534E" }}>{p.deductible}</td>
-                  <td style={{ padding:"13px 16px", color:"#57534E" }}>{p.renewal}</td>
+                  <td style={{ padding:"13px 16px", color:"#57534E" }}>{fmtDate(p.renewal)}</td>
                   <td style={{ padding:"13px 16px" }}>
                     <span style={{ padding:"4px 12px", borderRadius:99, fontSize:10, fontWeight:700, background:statusBg[p.status], color:statusColor[p.status] }}>{p.status}</span>
                   </td>
