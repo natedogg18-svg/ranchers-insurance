@@ -52,6 +52,7 @@ const POLICIES = [
   { id:"RIG-TX-007", client:"Tiffany Banks",            email:"t.banks@email.com",    type:"Ranch", premium:"$980/yr",   dwelling:"$180,000", liability:"$100,000", deductible:"$1,000", renewal:"2027-03-15", status:"Active" },
   { id:"RIG-TX-008", client:"Raymond Owl",              email:"r.owl@email.com",      type:"HO-3",  premium:"$3,450/yr", dwelling:"$740,000", liability:"$500,000", deductible:"$5,000", renewal:"2026-07-28", status:"Renewing" },
   { id:"RIG-TX-009", client:"Nate Stephens",             email:"natedogg18@gmail.com", type:"HO-3",  premium:"$2,650/yr", dwelling:"$520,000", liability:"$300,000", deductible:"$2,500", renewal:"2026-09-01", status:"Active" },
+  { id:"RIG-TX-009", client:"Nate Stephens",             email:"natedogg18@gmail.com", type:"HO-3",  premium:"$2,650/yr", dwelling:"$520,000", liability:"$300,000", deductible:"$2,500", renewal:"2026-09-01", status:"Active" },
   { id:"RIG-TX-010", client:"Kayden",                   email:"kayden@email.com",     type:"HO-3",  premium:"$2,420/yr", dwelling:"$495,000", liability:"$300,000", deductible:"$2,000", renewal:"2026-10-15", status:"Active" },
 ];
 
